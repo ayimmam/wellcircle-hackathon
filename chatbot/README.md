@@ -145,7 +145,9 @@ Each conversation row stores `owner_type` (`user` or `anonymous`) and
 `owner_id`. The owner is checked before stored history is read or sent to the
 model, and the RPC checks it again while the session row is locked. Supplying a
 known session id owned by another identity returns HTTP 403; it does not expose
-the history or append a turn.
+the history or append a turn. The one exception is a `POST /ai/concierge` with
+no credential at all (frontend builds that predate anonymous credentials): it is
+answered under a new session id, and the stored conversation is left untouched.
 
 - **Signed-in users** send `Authorization: Bearer <backend JWT>`. The chatbot
   verifies the existing HS256 JWT with the same `JWT_SECRET` as the main

@@ -324,13 +324,14 @@
 </div>
 
 <script>
-  const DEFAULT_API_URL = "https://well-circle-concierge.vercel.app/ai/concierge";
+  const DEFAULT_API_URL = "https://wellcircle-hackathon-backend.vercel.app/ai/concierge";
   // Local/testing override: append ?api=http://127.0.0.1:8000/ai/concierge to
-  // this page's URL. Anything absent or not an http(s) URL keeps the
-  // production endpoint, so normal deployments are unaffected.
+  // this page's URL. Honoured only when the page itself is opened locally, so a
+  // crafted link to a deployed copy cannot redirect the chat.
   const API_URL = (() => {
     const override = new URLSearchParams(window.location.search).get('api');
-    if (override && /^https?:\/\//.test(override)) return override;
+    const isLocalPage = ['', 'localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isLocalPage && override && /^https?:\/\//.test(override)) return override;
     return DEFAULT_API_URL;
   })();
 

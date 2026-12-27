@@ -2,7 +2,21 @@
 
 The AI wellness concierge for **Well Circle** — a FastAPI microservice that turns a user's goal, budget, or neighbourhood into grounded provider recommendations for Addis Ababa. Powered by Groq-hosted models with Supabase as the live provider source.
 
-The companion chat UI lives in [`index.html`](./index.html); the production base URL used by the clients is `https://well-circle-concierge.vercel.app/ai/concierge`.
+The companion chat UI lives in [`index.html`](./index.html); the production base URL used by the clients is `https://wellcircle-hackathon-backend.vercel.app/ai/concierge`.
+
+---
+
+## Deployment
+
+The root [`vercel.json`](../vercel.json) runs `backend/` and `chatbot/` as two
+[Vercel Services](https://vercel.com/docs/services) in the
+`wellcircle-hackathon-backend` project. `/ai/*` goes to this service and every
+other path goes to the backend. Services share the project's environment
+variables, so both use the same `JWT_SECRET`; never set a second copy.
+
+- The project's **Root Directory** must be the repository root, not `backend`.
+- The project also needs `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` and `GROQ_API_KEY`.
+- `GET /ai/health` should report `"database": "live"` after a deploy.
 
 ---
 

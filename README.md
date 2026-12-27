@@ -33,7 +33,7 @@ Three independently deployed services share a single Supabase PostgreSQL databas
 | Browser app | Shared React features + browser sign-in | [`wellcircle-web/`](./wellcircle-web/README.md) | cPanel (`app.wellcircle.et`) |
 | Telegram Bot | python-telegram-bot | [`telegram-bot/`](./telegram-bot) | Render (migrating from Railway) |
 
-The AI Concierge is a separate microservice (external repo) reached from the frontend.
+The AI Concierge (Circler) lives in [`chatbot/`](./chatbot) and is deployed with the Backend API, see [its README](./chatbot/README.md#deployment).
 
 ---
 

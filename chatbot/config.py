@@ -69,7 +69,11 @@ EVENT_WINDOW_DAYS = int(os.getenv("EVENT_WINDOW_DAYS", "30"))
 
 # User JWTs are issued by the main FastAPI backend. The chatbot only verifies
 # them, so these values must match the backend's JWT settings.
-JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
+# Use the exact bytes: the backend does not trim its copy, so trimming here would
+# reject every user token if the stored value has surrounding whitespace.
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+if not JWT_SECRET.strip():
+    JWT_SECRET = ""
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256").strip().upper()
 
 # Anonymous visitors receive a server-signed credential. When no dedicated

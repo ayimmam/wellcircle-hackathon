@@ -378,3 +378,36 @@ def test_ownership_race_at_append_is_403_not_a_successful_write(
     assert response.status_code == 403
     assert fake_db.rows["race"]["owner_id"] == USER_2
     assert "racing reply" not in json.dumps(fake_db.rows["race"]["messages"])
+
+
+def test_client_without_credentials_reusing_session_id_starts_fresh(
+    client, monkeypatch
+):
+    """A frontend build that predates the anonymous credential sends only
+    ``session_id``. It must keep getting replies, without ever seeing or
+    overwriting the history stored under that id.
+    """
+    fake_db = _setup(monkeypatch)
+    _model(monkeypatch, "first reply")
+
+    first = client.post(
+        "/ai/concierge",
+        json={"message": "FIRST_SECRET", "session_id": "old-client"},
+    )
+    assert first.status_code == 200
+    first_owner = fake_db.rows["old-client"]["owner_id"]
+
+    model_two = _model(monkeypatch, "second reply")
+    second = client.post(
+        "/ai/concierge",
+        json={"message": "and another", "session_id": "old-client"},
+    )
+
+    assert second.status_code == 200
+    assert second.json()["reply"] == "second reply"
+    new_session_id = second.json()["session_id"]
+    assert new_session_id != "old-client"
+    assert "FIRST_SECRET" not in json.dumps(model_two.calls[0]["messages"])
+    assert fake_db.rows["old-client"]["owner_id"] == first_owner
+    assert "and another" not in json.dumps(fake_db.rows["old-client"]["messages"])
+    assert new_session_id in fake_db.rows

@@ -492,10 +492,18 @@ def ai_concierge(
             owner_id=identity.owner_id,
         )
         if memory_state.status == "forbidden":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="This conversation belongs to another session",
-            )
+            # ``anonymous_token`` is set only when the request carried no
+            # credential at all. Frontend builds that predate anonymous
+            # credentials do that on every turn, so their second message would
+            # otherwise 403 forever. Start a new conversation instead; the
+            # stored one is never read or written. A caller that did present a
+            # credential still gets the 403.
+            if identity.anonymous_token is None:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="This conversation belongs to another session",
+                )
+            session_id = str(uuid.uuid4())
         stored_history = memory_state.messages if memory_state.status == "active" else []
 
         messages = [{"role": "system", "content": system_prompt}]

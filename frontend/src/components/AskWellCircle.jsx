@@ -17,16 +17,15 @@ const FALLBACK_SUGGESTIONS = [
   { id: 'nutrition', label: 'Nutrition coaching options', prompt: 'Nutrition coaching options', needs_location: false },
 ];
 
-// Production-default concierge endpoint. Overridable for local/testing
-// environments via ?api=<url> on the page URL or VITE_CONCIERGE_URL at build
-// time; anything absent or non-http(s) falls back to production. Evaluated on
-// render so a per-test/per-page URL change takes effect on reload.
-const DEFAULT_CONCIERGE_URL = 'https://well-circle-concierge.vercel.app/ai/concierge';
+// Production-default concierge endpoint, served by the backend's Vercel project
+// (see the root vercel.json). Overridable only at build time, via
+// VITE_CONCIERGE_URL; anything absent or non-http(s) falls back to production.
+// Never read this from the page URL: requests carry the user's JWT, so a
+// crafted link could send it to someone else's server.
+const DEFAULT_CONCIERGE_URL = 'https://wellcircle-hackathon-backend.vercel.app/ai/concierge';
 const readConciergeUrl = () => {
-  const fromParam = new URLSearchParams(window.location.search).get('api');
   const fromEnv = import.meta.env.VITE_CONCIERGE_URL;
-  const candidate = fromParam || fromEnv;
-  if (candidate && /^https?:\/\//.test(candidate)) return candidate;
+  if (fromEnv && /^https?:\/\//.test(fromEnv)) return fromEnv;
   return DEFAULT_CONCIERGE_URL;
 };
 const ANONYMOUS_HEADER = 'X-Circler-Anonymous-Token';

@@ -63,9 +63,10 @@ def _set_model_reply(monkeypatch, payload=None, raises=None):
 
 
 # --- Health ----------------------------------------------------------------
-def test_health_ok(client, monkeypatch):
+@pytest.mark.parametrize("path", ["/", "/ai/health"])
+def test_health_ok(client, monkeypatch, path):
     _use_fallback_providers(monkeypatch)
-    res = client.get("/")
+    res = client.get(path)
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"

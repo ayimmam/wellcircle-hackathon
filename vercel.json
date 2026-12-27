@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "entrypoint": "api/index.py"
+    },
+    "circler": {
+      "root": "chatbot",
+      "entrypoint": "main.py"
+    }
+  },
+  "rewrites": [
+    { "source": "/ai/(.*)", "destination": { "service": "circler" } },
+    { "source": "/(.*)", "destination": { "service": "backend" } }
+  ]
+}

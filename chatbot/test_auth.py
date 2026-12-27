@@ -220,3 +220,22 @@ def test_resolve_rejects_tampered_anonymous_credential():
 
     assert exc_info.value.status_code == 401
     assert exc_info.value.detail == "Invalid or expired anonymous session"
+
+
+def test_jwt_secret_is_used_exactly_as_the_backend_reads_it():
+    """The backend signs with the raw value, so whitespace must survive."""
+    import os
+    import subprocess
+    import sys
+
+    def loaded(value: str) -> str:
+        return subprocess.run(
+            [sys.executable, "-c", "import config; print(repr(config.JWT_SECRET))"],
+            env={**os.environ, "JWT_SECRET": value},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    assert loaded("shared-secret\n") == repr("shared-secret\n")
+    assert loaded("  \n") == repr("")

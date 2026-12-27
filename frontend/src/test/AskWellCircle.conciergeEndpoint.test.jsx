@@ -9,7 +9,7 @@ vi.mock('../analytics', () => ({
   track: vi.fn(),
 }));
 
-const PROD_SESSION = 'https://well-circle-concierge.vercel.app/ai/concierge/session';
+const PROD_SESSION = 'https://wellcircle-hackathon-backend.vercel.app/ai/concierge/session';
 
 function response(body, { ok = true, status = 200 } = {}) {
   return { ok, status, json: () => Promise.resolve(body) };
@@ -37,26 +37,29 @@ beforeEach(() => {
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
 describe('AskWellCircle — concierge endpoint override', () => {
-  it('?api= rewrites the concierge URL for local testing', async () => {
+  it('VITE_CONCIERGE_URL overrides the endpoint at build time', async () => {
+    vi.stubEnv('VITE_CONCIERGE_URL', 'http://127.0.0.1:8000/ai/concierge');
     const sessionUrls = [];
-    await openChat('/root?api=http://127.0.0.1:8000/ai/concierge', (url) => {
+    await openChat('/', (url) => {
       sessionUrls.push(String(url));
       return Promise.resolve(response({ ...SESSION_OK }));
     });
     await screen.findByText('Welcome!');
+    expect(sessionUrls.length).toBeGreaterThan(0);
     expect(
-      sessionUrls.some((u) => u.startsWith('http://127.0.0.1:8000/ai/concierge/session')),
+      sessionUrls.every((u) => u.startsWith('http://127.0.0.1:8000/ai/concierge/session')),
     ).toBe(true);
-    expect(sessionUrls.some((u) => u.startsWith(PROD_SESSION))).toBe(false);
   });
 
-  it('a non-http(s) ?api= value keeps the production endpoint', async () => {
+  it('a non-http(s) VITE_CONCIERGE_URL keeps the production endpoint', async () => {
+    vi.stubEnv('VITE_CONCIERGE_URL', 'javascript:alert(1)');
     const sessionUrls = [];
-    await openChat('/root?api=javascript:alert(1)', (url) => {
+    await openChat('/', (url) => {
       sessionUrls.push(String(url));
       return Promise.resolve(response({ ...SESSION_OK }));
     });
@@ -64,7 +67,18 @@ describe('AskWellCircle — concierge endpoint override', () => {
     expect(sessionUrls.some((u) => u.startsWith(PROD_SESSION))).toBe(true);
   });
 
-  it('without ?api= the production endpoint stays the default', async () => {
+  it('ignores ?api= so a crafted link cannot capture the user token', async () => {
+    const sessionUrls = [];
+    await openChat('/root?api=https://attacker.example/ai/concierge', (url) => {
+      sessionUrls.push(String(url));
+      return Promise.resolve(response({ ...SESSION_OK }));
+    });
+    await screen.findByText('Welcome!');
+    expect(sessionUrls.length).toBeGreaterThan(0);
+    expect(sessionUrls.every((u) => u.startsWith(PROD_SESSION))).toBe(true);
+  });
+
+  it('without an override the production endpoint stays the default', async () => {
     const sessionUrls = [];
     await openChat('/', (url) => {
       sessionUrls.push(String(url));

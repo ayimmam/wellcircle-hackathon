@@ -1,10 +1,10 @@
 # Well Circle — AI Concierge Integration Handoff
 
 > **Audience:** Frontend (Telegram Mini App) team, Backend integration owner
-> **Service:** Standalone FastAPI AI Concierge (separate from main `/api` backend)
+> **Service:** FastAPI AI Concierge in `chatbot/`, deployed next to the main `/api` backend in one Vercel project
 > **Status:** Base URL verified live. Deploy the build containing `/session` and `/profile` before shipping clients.
-> **Live Base URL:** `https://well-circle-concierge.vercel.app`
-> **Primary Endpoint:** `POST https://well-circle-concierge.vercel.app/ai/concierge`
+> **Live Base URL:** `https://wellcircle-hackathon-backend.vercel.app`
+> **Primary Endpoint:** `POST https://wellcircle-hackathon-backend.vercel.app/ai/concierge`
 > **Last updated:** June 2026
 
 ---
@@ -98,7 +98,7 @@ The fallback dataset (5 entries: gym, yoga, nutrition, spa, therapy — one per 
 
 ### Debugging on stage
 
-The response includes `"data_source": "live"` or `"data_source": "fallback"`. This field is **not currently displayed in the UI** but is present in the raw JSON response — useful for confirming which path is active by checking `/docs` or curl against the live URL before the demo.
+The response includes `"data_source": "live"` or `"data_source": "fallback"`. This field is **not currently displayed in the UI** but is present in the raw JSON response — useful for confirming which path is active by using curl against the live URL before the demo.
 
 ---
 
@@ -106,7 +106,7 @@ The response includes `"data_source": "live"` or `"data_source": "fallback"`. Th
 
 ### Health check
 ```
-GET https://well-circle-concierge.vercel.app/
+GET https://wellcircle-hackathon-backend.vercel.app/ai/health
 ```
 ```json
 {
@@ -119,7 +119,7 @@ GET https://well-circle-concierge.vercel.app/
 
 ### Opening the chat
 ```
-GET https://well-circle-concierge.vercel.app/ai/concierge/session?session_id=...
+GET https://wellcircle-hackathon-backend.vercel.app/ai/concierge/session?session_id=...
 ```
 
 Send the same `Authorization: Bearer <user JWT>` or
@@ -132,7 +132,7 @@ identity was issued. This endpoint never calls the model or writes
 
 ### Main endpoint
 ```
-POST https://well-circle-concierge.vercel.app/ai/concierge
+POST https://wellcircle-hackathon-backend.vercel.app/ai/concierge
 Content-Type: application/json
 ```
 
@@ -193,7 +193,7 @@ different provider or rewrite the server reply when `data_source` is
 `fallback`. Degraded-mode demo events are shifted to the next future weekend, so
 a stale fixture date is never presented as an upcoming event.
 
-**Interactive API docs:** `https://well-circle-concierge.vercel.app/docs` (Swagger UI — useful for manual testing without writing curl commands)
+**Interactive API docs:** run the service locally (`uvicorn main:app` in `chatbot/`) and open `/docs`. In production only `/ai/*` reaches this service, so `/docs` on the live host is the main backend's.
 
 ---
 
@@ -205,7 +205,7 @@ Clients no longer hardcode a greeting and no longer send a silent `__init__`
 chat turn. On open they call:
 
 ```
-GET https://well-circle-concierge.vercel.app/ai/concierge/session?session_id=...
+GET https://wellcircle-hackathon-backend.vercel.app/ai/concierge/session?session_id=...
 ```
 
 with the same user JWT or anonymous credential used for chat. The response has
@@ -263,7 +263,7 @@ Client rules mirrored by all three implementations:
 
 **Frontend logic:**
 ```js
-const API_URL = "https://well-circle-concierge.vercel.app/ai/concierge";
+const API_URL = "https://wellcircle-hackathon-backend.vercel.app/ai/concierge";
 
 async function openChat() {
   const res = await fetch(`${API_URL}/session${sessionId ? `?session_id=${sessionId}` : ''}`, { headers });
@@ -367,7 +367,7 @@ link.
 Port the `sendMessage()` logic and chat UI from `concierge.html` into an `AskWellCircle.jsx` component matching the app's existing design system (Tailwind classes, theme vars from `Telegram.WebApp.themeParams`). Same API contract, same live URL — just a different rendering layer.
 
 ### Testing checklist (against LIVE URL)
-- [ ] `GET https://well-circle-concierge.vercel.app/` returns `"database": "live"`
+- [ ] `GET https://wellcircle-hackathon-backend.vercel.app/ai/health` returns `"database": "live"`
 - [ ] Open with a new session — confirm `first_visit` renders the full intro and four cards
 - [ ] Reopen with an active session — confirm history returns with no greeting
 - [ ] Reopen after the inactivity window — confirm the short welcome and four cards return
@@ -385,7 +385,7 @@ Port the `sendMessage()` logic and chat UI from `concierge.html` into an `AskWel
 
 | Risk | Mitigation |
 |---|---|
-| **Cold start / sleeping deployment** (the first request can be slower) | Hit `GET https://well-circle-concierge.vercel.app/` a few minutes before going on stage to warm the service |
+| **Cold start / sleeping deployment** (the first request can be slower) | Hit `GET https://wellcircle-hackathon-backend.vercel.app/ai/health` a few minutes before going on stage to warm the service |
 | **Fallback dataset drift** — fallback provider names/prices no longer resemble real seeded data | Periodically review `FALLBACK_PROVIDERS` in `chatbot/models.py` against the current `providers` table, redeploy |
 | **`provider_id` from fallback doesn't resolve in main app** | Frontend checks `data_source` before opening a provider detail route; it must not substitute an unrelated live provider |
 | **`event_id` from fallback doesn't resolve in main app** | Frontend opens the events list instead of a `/booking/:providerId` route unless `data_source` is `live` |
@@ -399,8 +399,8 @@ Port the `sendMessage()` logic and chat UI from `concierge.html` into an `AskWel
 
 ## 9. Pre-Demo Checklist
 
-- [ ] `GET https://well-circle-concierge.vercel.app/` returns `"database": "live"` (confirms Supabase + the deployed service are healthy)
-- [ ] Run 2-3 test queries via `/docs` to confirm response shape and two-sentence replies
+- [ ] `GET https://wellcircle-hackathon-backend.vercel.app/ai/health` returns `"database": "live"` (confirms Supabase + the deployed service are healthy)
+- [ ] Run 2-3 test queries with curl to confirm response shape and two-sentence replies
 - [ ] Widget deployed and iframe/component integrated into Home screen
 - [ ] Full flow tested **inside Telegram** on a real device
 - [ ] **5 minutes before demo:** hit the health check URL to warm the service

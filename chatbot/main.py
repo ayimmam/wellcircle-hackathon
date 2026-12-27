@@ -70,6 +70,9 @@ app.add_middleware(
 )
 
 
+# "/ai/health" is the public path: in production "/" belongs to the backend and
+# only "/ai/*" is routed here (see the root vercel.json).
+@app.get("/ai/health")
 @app.get("/")
 def health():
     db_status = "not_configured"

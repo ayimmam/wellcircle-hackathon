@@ -12,6 +12,8 @@ documented in [`../CLAUDE.md`](../CLAUDE.md#branching-and-ci), with the change l
 
 ## Reference
 - [API_CONTRACT.md](./API_CONTRACT.md) — full endpoint specification, request/response shapes, and flow diagrams (source of truth across services).
+- [BACKUP_AND_RECOVERY_PLAN.md](./BACKUP_AND_RECOVERY_PLAN.md) — proposed Supabase and Cloudinary backups, MongoDB recovery mirror, retention, and restore validation.
+- [BACKUP_CREDENTIALS_SETUP.md](./BACKUP_CREDENTIALS_SETUP.md) — where to create the backup accounts, keys, bucket, and worker secret settings.
 - [BACKEND_REFERENCE.md](./BACKEND_REFERENCE.md) — backend internals and conventions from the original Phase-1 build. **Stale since Phase 2** (see the warning at the top of that file) — use `API_CONTRACT.md` for current endpoint shapes.
 
 ## Product
